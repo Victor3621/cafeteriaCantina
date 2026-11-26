@@ -1,0 +1,73 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Vendas</h1>
+    <p>Registro financeiro das vendas da cantina.</p>
+  </div>
+  <a href="/vendas/novo" class="btn btn-primary">Nova venda</a>
+</div>
+
+<section class="card">
+  <form action="/vendas" method="get" class="toolbar">
+    <label class="inline-field">
+      <span>De</span>
+      <input type="date" name="de" value="<%= de %>">
+    </label>
+    <label class="inline-field">
+      <span>Até</span>
+      <input type="date" name="ate" value="<%= ate %>">
+    </label>
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
+    <% if (de || ate) { %><a href="/vendas" class="btn btn-ghost">Limpar</a><% } %>
+
+    <div class="toolbar-summary">
+      <span><%= quantidadeVendas %> venda(s)</span>
+      <strong><%= formatMoney(totalPeriodo) %></strong>
+    </div>
+  </form>
+
+  <% if (vendas.length) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Número</th>
+            <th>Data</th>
+            <th>Cliente</th>
+            <th>Pagamento</th>
+            <th>Itens</th>
+            <th>Total</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% vendas.forEach(function(venda) { %>
+            <tr>
+              <td><a class="link" href="/vendas/<%= venda._id %>"><%= venda.numero || venda._id %></a></td>
+              <td><%= formatDate(venda.criadoEm) %></td>
+              <td><%= venda.cliente || 'Consumidor final' %></td>
+              <td><%= venda.formaPagamento || '-' %></td>
+              <td><%= (venda.itens || []).length %></td>
+              <td class="text-right"><strong><%= formatMoney(venda.total) %></strong></td>
+              <td class="text-right">
+                <div class="row-actions">
+                  <a href="/vendas/<%= venda._id %>" class="btn btn-sm btn-secondary">Ver</a>
+                  <a href="/vendas/<%= venda._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
+                  <form action="/vendas/<%= venda._id %>" method="post" onsubmit="return confirm('Excluir esta venda e estornar os itens ao estoque?');">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="empty-state">Nenhuma venda encontrada no período.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

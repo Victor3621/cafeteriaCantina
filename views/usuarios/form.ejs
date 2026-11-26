@@ -1,0 +1,64 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1><%= titulo %></h1>
+    <p>As senhas são armazenadas com hash no banco de dados.</p>
+  </div>
+  <a href="/usuarios" class="btn btn-ghost">Voltar</a>
+</div>
+
+<% if (erros && erros.length) { %>
+  <div class="alert alert-error">
+    <ul>
+      <% erros.forEach(function(erro) { %><li><%= erro %></li><% }); %>
+    </ul>
+  </div>
+<% } %>
+
+<section class="card form-card">
+  <form method="post" action="<%= usuario && usuario._id ? '/usuarios/' + usuario._id : '/usuarios' %>">
+    <% if (usuario && usuario._id) { %>
+      <input type="hidden" name="_method" value="PUT">
+    <% } %>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="nome">Nome *</label>
+        <input id="nome" name="nome" value="<%= usuario.nome || '' %>" required>
+      </div>
+
+      <div class="field">
+        <label for="email">E-mail *</label>
+        <input id="email" name="email" type="email" value="<%= usuario.email || '' %>" required>
+      </div>
+
+      <div class="field">
+        <label for="senha">Senha <%= usuario && usuario._id ? '(deixe em branco para manter)' : '*' %></label>
+        <input id="senha" name="senha" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+      </div>
+
+      <div class="field">
+        <label for="perfil">Perfil</label>
+        <select id="perfil" name="perfil">
+          <option value="funcionario" <%= usuario.perfil !== 'admin' ? 'selected' : '' %>>Funcionário</option>
+          <option value="admin" <%= usuario.perfil === 'admin' ? 'selected' : '' %>>Administrador</option>
+        </select>
+      </div>
+
+      <div class="field checkbox-field">
+        <label>
+          <input type="checkbox" name="ativo" value="on" <%= usuario.ativo !== false ? 'checked' : '' %>>
+          Usuário ativo
+        </label>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvar usuário</button>
+      <a href="/usuarios" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titulo ? titulo + ' | Cafeteria' : 'Cafeteria' %></title>
+  <link rel="icon" type="image/webp" href="/images/logo.webp">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<% if (usuario) { %>
+<header class="topbar">
+  <a class="brand" href="/">
+    <img src="/images/logo.webp" alt="Cafeteria Cantina" class="logo-img">
+  </a>
+
+  <nav class="nav">
+    <a href="/" class="<%= titulo === 'Painel' ? 'active' : '' %>">Painel</a>
+    <a href="/produtos" class="<%= titulo && titulo.includes('produto') ? 'active' : '' %>">Produtos</a>
+    <a href="/vendas" class="<%= titulo && titulo.includes('venda') ? 'active' : '' %>">Vendas</a>
+    <% if (usuario.perfil === 'admin') { %>
+      <a href="/usuarios" class="<%= titulo && titulo.includes('usuário') ? 'active' : '' %>">Usuários</a>
+    <% } %>
+  </nav>
+
+  <div class="user-area">
+    <span class="user-name"><%= usuario.nome %></span>
+    <form action="/logout" method="post">
+      <button type="submit" class="btn btn-ghost btn-sm">Sair</button>
+    </form>
+  </div>
+</header>
+<% } %>
+
+<main class="container">
+  <% if (flash && flash.length) { %>
+    <div class="flash-list">
+      <% flash.forEach(function(mensagem) { %>
+        <div class="flash <%= mensagem.tipo %>"><%= mensagem.mensagem %></div>
+      <% }); %>
+    </div>
+  <% } %>

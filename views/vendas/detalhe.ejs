@@ -1,0 +1,53 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1><%= titulo %></h1>
+    <p>Venda realizada em <%= formatDate(venda.criadoEm) %> por <%= venda.usuarioNome || 'usuário não informado' %>.</p>
+  </div>
+  <a href="/vendas" class="btn btn-ghost">Voltar</a>
+</div>
+
+<section class="card">
+  <div class="detail-grid">
+    <div><span class="muted">Cliente</span><strong><%= venda.cliente || 'Consumidor final' %></strong></div>
+    <div><span class="muted">Pagamento</span><strong><%= venda.formaPagamento || '-' %></strong></div>
+    <div><span class="muted">Subtotal</span><strong><%= formatMoney(venda.subtotal) %></strong></div>
+    <div><span class="muted">Desconto</span><strong><%= formatMoney(venda.desconto) %></strong></div>
+    <div class="detail-highlight"><span class="muted">Total</span><strong><%= formatMoney(venda.total) %></strong></div>
+  </div>
+
+  <% if (venda.observacao) { %>
+    <p class="observation"><strong>Observação:</strong> <%= venda.observacao %></p>
+  <% } %>
+
+  <h2 class="section-title">Itens</h2>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th>Produto</th><th>Qtd.</th><th>Preço unit.</th><th>Subtotal</th></tr>
+      </thead>
+      <tbody>
+        <% (venda.itens || []).forEach(function(item) { %>
+          <tr>
+            <td><%= item.nome %></td>
+            <td><%= item.quantidade %></td>
+            <td><%= formatMoney(item.precoUnitario) %></td>
+            <td class="text-right"><%= formatMoney(item.subtotal) %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-actions">
+    <a href="/vendas/<%= venda._id %>/editar" class="btn btn-secondary">Editar venda</a>
+    <form action="/vendas/<%= venda._id %>" method="post" onsubmit="return confirm('Excluir esta venda e estornar os itens ao estoque?');">
+      <input type="hidden" name="_method" value="DELETE">
+      <button type="submit" class="btn btn-danger">Excluir venda</button>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

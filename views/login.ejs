@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+
+<div class="login-wrapper">
+  <section class="login-card">
+    <div class="login-brand">
+      <img src="/images/logo.webp" alt="Cafeteria Cantina" class="login-logo">
+      <h1 class="sr-only">Cafeteria Cantina</h1>
+      <p>Gerencie estoque, vendas e usuários em um só lugar.</p>
+    </div>
+
+    <form action="/login" method="post" class="form-stack">
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" autocomplete="username" value="<%= email %>" required>
+
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password" placeholder="Digite sua senha" required>
+
+      <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+    </form>
+
+    <div class="login-hint">
+      <strong>Usuário amostra:</strong><br>
+      <%= process.env.ADMIN_EMAIL || 'admin@cafeteria.com' %> / <%= process.env.ADMIN_SENHA || 'admin123' %>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

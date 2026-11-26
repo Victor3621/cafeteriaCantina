@@ -1,0 +1,89 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1><%= titulo %></h1>
+    <p>O estoque é baixado automaticamente ao salvar a venda.</p>
+  </div>
+  <a href="/vendas" class="btn btn-ghost">Voltar</a>
+</div>
+
+<% if (erros && erros.length) { %>
+  <div class="alert alert-error">
+    <ul>
+      <% erros.forEach(function(erro) { %><li><%= erro %></li><% }); %>
+    </ul>
+  </div>
+<% } %>
+
+<section class="card form-card">
+  <form method="post" action="<%= venda && venda._id ? '/vendas/' + venda._id : '/vendas' %>">
+    <% if (venda && venda._id) { %>
+      <input type="hidden" name="_method" value="PUT">
+    <% } %>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="cliente">Cliente</label>
+        <input id="cliente" name="cliente" value="<%= venda ? (venda.cliente || '') : '' %>" placeholder="Consumidor final">
+      </div>
+
+      <div class="field">
+        <label for="formaPagamento">Forma de pagamento *</label>
+        <select id="formaPagamento" name="formaPagamento" required>
+          <% ['Dinheiro', 'Pix', 'Cartão de crédito', 'Cartão de débito', 'Outro'].forEach(function(forma) { %>
+            <option value="<%= forma %>" <%= venda && venda.formaPagamento === forma ? 'selected' : '' %>><%= forma %></option>
+          <% }); %>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>Itens da venda</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="adicionar-item">+ Adicionar item</button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table itens-table">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th style="width: 130px;">Qtd.</th>
+            <th style="width: 140px;">Subtotal</th>
+            <th style="width: 90px;"></th>
+          </tr>
+        </thead>
+        <tbody id="itens-body"></tbody>
+      </table>
+    </div>
+
+    <div class="form-grid total-grid">
+      <div class="field">
+        <label for="desconto">Desconto (R$)</label>
+        <input id="desconto" name="desconto" type="number" min="0" step="0.01" value="<%= venda ? (venda.desconto || 0) : 0 %>">
+      </div>
+
+      <div class="field">
+        <label for="observacao">Observação</label>
+        <textarea id="observacao" name="observacao" rows="2"><%= venda ? (venda.observacao || '') : '' %></textarea>
+      </div>
+    </div>
+
+    <div class="total-box">
+      <span>Total da venda</span>
+      <strong id="total-venda">R$ 0,00</strong>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvar venda</button>
+      <a href="/vendas" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</section>
+
+<script>
+  window.PRODUTOS = <%- toJson(produtos) %>;
+  window.ITENS_INICIAIS = <%- toJson(itensIniciais) %>;
+</script>
+
+<%- include('../partials/footer') %>

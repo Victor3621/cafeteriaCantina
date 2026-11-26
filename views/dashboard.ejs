@@ -1,0 +1,94 @@
+<%- include('partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Painel</h1>
+    <p>Resumo do dia a dia da cantina.</p>
+  </div>
+  <div class="header-actions">
+    <a href="/produtos/novo" class="btn btn-secondary">Novo produto</a>
+    <a href="/vendas/novo" class="btn btn-primary">Nova venda</a>
+  </div>
+</div>
+
+<section class="cards-grid">
+  <article class="card stat-card">
+    <span class="stat-label">Faturamento total</span>
+    <strong class="stat-value"><%= formatMoney(faturamento) %></strong>
+    <span class="stat-foot">Somatório de todas as vendas</span>
+  </article>
+
+  <article class="card stat-card">
+    <span class="stat-label">Vendas hoje</span>
+    <strong class="stat-value"><%= vendasHoje %></strong>
+    <span class="stat-foot"><%= totalVendas %> vendas registradas</span>
+  </article>
+
+  <article class="card stat-card">
+    <span class="stat-label">Produtos cadastrados</span>
+    <strong class="stat-value"><%= totalProdutos %></strong>
+    <span class="stat-foot"><%= estoqueBaixo.length %> com estoque baixo</span>
+  </article>
+
+  <article class="card stat-card">
+    <span class="stat-label">Valor em estoque</span>
+    <strong class="stat-value"><%= formatMoney(valorEstoque) %></strong>
+    <span class="stat-foot">Preço × quantidade</span>
+  </article>
+</section>
+
+<div class="two-columns">
+  <section class="card">
+    <div class="card-header">
+      <h2>Estoque baixo</h2>
+      <a href="/produtos" class="link">Ver todos</a>
+    </div>
+
+    <% if (estoqueBaixo.length) { %>
+      <table class="table">
+        <thead>
+          <tr><th>Produto</th><th>Quantidade</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% estoqueBaixo.forEach(function(produto) { %>
+            <tr>
+              <td><%= produto.nome %></td>
+              <td><span class="badge badge-warning"><%= produto.quantidade %></span></td>
+              <td class="text-right"><a class="link" href="/produtos/<%= produto._id %>/editar">Editar</a></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <p class="empty-state">Nenhum produto com estoque baixo (≤ <%= limiteEstoqueBaixo %>).</p>
+    <% } %>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Últimas vendas</h2>
+      <a href="/vendas" class="link">Ver todas</a>
+    </div>
+
+    <% if (vendasRecentes.length) { %>
+      <table class="table">
+        <thead>
+          <tr><th>Venda</th><th>Data</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+          <% vendasRecentes.forEach(function(venda) { %>
+            <tr>
+              <td><a class="link" href="/vendas/<%= venda._id %>"><%= venda.numero || venda._id %></a></td>
+              <td><%= formatDate(venda.criadoEm) %></td>
+              <td class="text-right"><%= formatMoney(venda.total) %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <p class="empty-state">Nenhuma venda registrada ainda.</p>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,60 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Usuários</h1>
+    <p>Contas de acesso ao sistema.</p>
+  </div>
+  <a href="/usuarios/novo" class="btn btn-primary">Novo usuário</a>
+</div>
+
+<section class="card">
+  <% if (usuarios.length) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>E-mail</th>
+            <th>Perfil</th>
+            <th>Status</th>
+            <th>Criado em</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% usuarios.forEach(function(item) { %>
+            <tr>
+              <td><strong><%= item.nome %></strong></td>
+              <td><%= item.email %></td>
+              <td>
+                <span class="badge <%= item.perfil === 'admin' ? 'badge-info' : 'badge-neutral' %>">
+                  <%= item.perfil === 'admin' ? 'Administrador' : 'Funcionário' %>
+                </span>
+              </td>
+              <td>
+                <span class="badge <%= item.ativo !== false ? 'badge-success' : 'badge-danger' %>">
+                  <%= item.ativo !== false ? 'Ativo' : 'Inativo' %>
+                </span>
+              </td>
+              <td><%= formatDate(item.criadoEm) %></td>
+              <td class="text-right">
+                <div class="row-actions">
+                  <a href="/usuarios/<%= item._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
+                  <form action="/usuarios/<%= item._id %>" method="post" onsubmit="return confirm('Excluir este usuário?');">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="empty-state">Nenhum usuário cadastrado.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

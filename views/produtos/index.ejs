@@ -1,0 +1,69 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Produtos</h1>
+    <p>Controle de estoque da cantina.</p>
+  </div>
+  <a href="/produtos/novo" class="btn btn-primary">Novo produto</a>
+</div>
+
+<section class="card">
+  <form action="/produtos" method="get" class="toolbar">
+    <input type="search" name="q" value="<%= busca %>" placeholder="Buscar por nome, categoria ou código">
+    <button type="submit" class="btn btn-secondary">Buscar</button>
+    <% if (busca) { %><a href="/produtos" class="btn btn-ghost">Limpar</a><% } %>
+  </form>
+
+  <% if (produtos.length) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Categoria</th>
+            <th>Preço</th>
+            <th>Quantidade</th>
+            <th>Status</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% produtos.forEach(function(produto) { %>
+            <tr>
+              <td>
+                <strong><%= produto.nome %></strong>
+                <% if (produto.codigo) { %><div class="muted">Cód. <%= produto.codigo %></div><% } %>
+              </td>
+              <td><%= produto.categoria || '-' %></td>
+              <td><%= formatMoney(produto.preco) %></td>
+              <td><%= produto.quantidade %></td>
+              <td>
+                <% if (produto.quantidade <= 0) { %>
+                  <span class="badge badge-danger">Sem estoque</span>
+                <% } else if (produto.quantidade <= limiteEstoqueBaixo) { %>
+                  <span class="badge badge-warning">Estoque baixo</span>
+                <% } else { %>
+                  <span class="badge badge-success">Disponível</span>
+                <% } %>
+              </td>
+              <td class="text-right">
+                <div class="row-actions">
+                  <a href="/produtos/<%= produto._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
+                  <form action="/produtos/<%= produto._id %>" method="post" onsubmit="return confirm('Excluir este produto?');">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="empty-state">Nenhum produto encontrado. Cadastre o primeiro produto.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

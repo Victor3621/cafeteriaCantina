@@ -3,9 +3,14 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const { getDb } = require('../db');
+const { adminAtivo, liberarAdmin, registrarAdmin } = require('../middleware/adminSession');
 const { flash, normalizeEmail } = require('../utils');
 
 const router = express.Router();
+
+function sessaoEhAdminLogado(sessao) {
+  return Boolean(sessao && sessao.usuario && sessao.usuario.perfil === 'admin');
+}
 
 router.get('/login', (req, res) => {
   if (req.session.usuario) {
@@ -15,6 +20,8 @@ router.get('/login', (req, res) => {
   return res.render('login', {
     titulo: 'Entrar',
     email: process.env.ADMIN_EMAIL || 'admin@cafeteria.com',
+    clienteEmail: process.env.CLIENTE_EMAIL || 'cliente@cantina.com',
+    clienteSenha: process.env.CLIENTE_SENHA || 'cliente123',
   });
 });
 
@@ -35,6 +42,15 @@ router.post('/login', async (req, res, next) => {
       return res.redirect('/login');
     }
 
+    if (usuario.perfil === 'admin' && (await adminAtivo(req.sessionStore))) {
+      flash(
+        req,
+        'error',
+        'Já existe um administrador logado no sistema. Faça logout da outra sessão para entrar.'
+      );
+      return res.redirect('/login');
+    }
+
     req.session.usuario = {
       id: String(usuario._id),
       nome: usuario.nome,
@@ -44,6 +60,7 @@ router.post('/login', async (req, res, next) => {
 
     req.session.save((erro) => {
       if (erro) return next(erro);
+      if (usuario.perfil === 'admin') registrarAdmin(req.sessionID);
       return res.redirect('/');
     });
   } catch (erro) {
@@ -52,8 +69,12 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.post('/logout', (req, res, next) => {
+  const eraAdmin = sessaoEhAdminLogado(req.session);
+  const idSessao = req.sessionID;
+
   req.session.destroy((erro) => {
     if (erro) return next(erro);
+    if (eraAdmin) liberarAdmin(idSessao);
     res.clearCookie('cafeteria.sid');
     return res.redirect('/login');
   });

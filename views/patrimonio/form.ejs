@@ -1,0 +1,86 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1><%= titulo %></h1>
+    <p>Vincule o bem à unidade onde ele está alocado.</p>
+  </div>
+  <a href="/patrimonio" class="btn btn-ghost">Voltar</a>
+</div>
+
+<% if (erros && erros.length) { %>
+  <div class="alert alert-error">
+    <ul>
+      <% erros.forEach(function(erro) { %><li><%= erro %></li><% }); %>
+    </ul>
+  </div>
+<% } %>
+
+<% if (!unidades.length) { %>
+  <div class="alert alert-error">
+    Cadastre uma <a href="/unidades/novo" class="link">unidade</a> antes de adicionar bens ao patrimônio.
+  </div>
+<% } %>
+
+<section class="card form-card">
+  <form method="post" action="<%= patrimonio && patrimonio._id ? '/patrimonio/' + patrimonio._id : '/patrimonio' %>">
+    <% if (patrimonio && patrimonio._id) { %>
+      <input type="hidden" name="_method" value="PUT">
+    <% } %>
+
+    <div class="form-grid">
+      <div class="field field-full">
+        <label for="descricao">Descrição do bem *</label>
+        <input id="descricao" name="descricao" value="<%= patrimonio.descricao || '' %>" placeholder="Ex.: Fogão industrial" required>
+      </div>
+
+      <div class="field">
+        <label for="unidadeId">Unidade *</label>
+        <select id="unidadeId" name="unidadeId" required>
+          <option value="">Selecione a unidade</option>
+          <% unidades.forEach(function(unidade) { %>
+            <option value="<%= unidade._id %>" <%= String(patrimonio.unidadeId) === String(unidade._id) ? 'selected' : '' %>>
+              <%= unidade.nome %>
+            </option>
+          <% }); %>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="estado">Estado *</label>
+        <select id="estado" name="estado" required>
+          <% estados.forEach(function(estado) { %>
+            <option value="<%= estado %>" <%= patrimonio.estado === estado ? 'selected' : '' %>><%= estado %></option>
+          <% }); %>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="quantidade">Quantidade *</label>
+        <input id="quantidade" name="quantidade" type="number" min="0" step="1" value="<%= patrimonio.quantidade != null ? patrimonio.quantidade : 1 %>" required>
+      </div>
+
+      <div class="field">
+        <label for="valor">Valor (R$)</label>
+        <input id="valor" name="valor" type="number" min="0" step="0.01" value="<%= patrimonio.valor != null ? patrimonio.valor : 0 %>">
+      </div>
+
+      <div class="field">
+        <label for="aquisicao">Data de aquisição</label>
+        <input id="aquisicao" name="aquisicao" type="date" value="<%= patrimonio.aquisicao || '' %>">
+      </div>
+
+      <div class="field field-full">
+        <label for="observacoes">Observações</label>
+        <textarea id="observacoes" name="observacoes" rows="3" placeholder="Opcional"><%= patrimonio.observacoes || '' %></textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvar bem</button>
+      <a href="/patrimonio" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>

@@ -21,10 +21,12 @@
         <thead>
           <tr>
             <th>Produto</th>
+            <th>Descrição</th>
             <th>Categoria</th>
             <th>Preço</th>
             <th>Quantidade</th>
             <th>Status</th>
+            <th>Situação</th>
             <th class="text-right">Ações</th>
           </tr>
         </thead>
@@ -35,6 +37,7 @@
                 <strong><%= produto.nome %></strong>
                 <% if (produto.codigo) { %><div class="muted">Cód. <%= produto.codigo %></div><% } %>
               </td>
+              <td class="descricao-cell"><%= produto.descricao || '-' %></td>
               <td><%= produto.categoria || '-' %></td>
               <td><%= formatMoney(produto.preco) %></td>
               <td><%= produto.quantidade %></td>
@@ -46,6 +49,11 @@
                 <% } else { %>
                   <span class="badge badge-success">Disponível</span>
                 <% } %>
+              </td>
+              <td>
+                <span class="badge <%= produto.ativo !== false ? 'badge-success' : 'badge-neutral' %>">
+                  <%= produto.ativo !== false ? 'Ativo' : 'Inativo' %>
+                </span>
               </td>
               <td class="text-right">
                 <div class="row-actions">

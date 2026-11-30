@@ -48,6 +48,17 @@
         <input id="quantidade" name="quantidade" type="number" min="0" step="1" value="<%= produto.quantidade != null ? produto.quantidade : 0 %>" required>
       </div>
 
+      <div class="field checkbox-field">
+        <label>
+          <input id="ativo" type="checkbox" name="ativo" value="on" <%= produto.ativo !== false ? 'checked' : '' %>>
+          Produto ativo
+        </label>
+      </div>
+
+      <small id="aviso-ativo" class="muted field-full" hidden>
+        Produtos com estoque igual ou menor que <%= limiteEstoqueBaixo %> não podem ficar ativos.
+      </small>
+
       <div class="field field-full">
         <label for="descricao">Descrição</label>
         <textarea id="descricao" name="descricao" rows="3" placeholder="Opcional"><%= produto.descricao || '' %></textarea>
@@ -60,5 +71,24 @@
     </div>
   </form>
 </section>
+
+<script>
+  (function () {
+    var limite = <%= limiteEstoqueBaixo %>;
+    var quantidade = document.getElementById('quantidade');
+    var ativo = document.getElementById('ativo');
+    var aviso = document.getElementById('aviso-ativo');
+
+    function atualizarPagina() {
+      var estoqueBaixo = Number(quantidade.value) <= limite;
+      ativo.disabled = estoqueBaixo;
+      if (estoqueBaixo) ativo.checked = false;
+      aviso.hidden = !estoqueBaixo;
+    }
+
+    quantidade.addEventListener('input', atualizarPagina);
+    atualizarPagina();
+  })();
+</script>
 
 <%- include('../partials/footer') %>

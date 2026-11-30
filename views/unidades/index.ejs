@@ -1,0 +1,63 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Unidades</h1>
+    <p>Unidades da cafeteria onde os bens ficam alocados.</p>
+  </div>
+  <a href="/unidades/novo" class="btn btn-primary">Nova unidade</a>
+</div>
+
+<section class="card">
+  <form action="/unidades" method="get" class="toolbar">
+    <input type="search" name="q" value="<%= busca %>" placeholder="Buscar por nome ou local">
+    <button type="submit" class="btn btn-secondary">Buscar</button>
+    <% if (busca) { %><a href="/unidades" class="btn btn-ghost">Limpar</a><% } %>
+  </form>
+
+  <% if (unidades.length) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Unidade</th>
+            <th>Local</th>
+            <th>Bens</th>
+            <th>Status</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% unidades.forEach(function(unidade) { %>
+            <tr>
+              <td>
+                <strong><%= unidade.nome %></strong>
+                <% if (unidade.descricao) { %><div class="muted"><%= unidade.descricao %></div><% } %>
+              </td>
+              <td><%= unidade.local || '-' %></td>
+              <td><%= bensPorUnidade[String(unidade._id)] || 0 %></td>
+              <td>
+                <span class="badge <%= unidade.ativo !== false ? 'badge-success' : 'badge-danger' %>">
+                  <%= unidade.ativo !== false ? 'Ativa' : 'Inativa' %>
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="row-actions">
+                  <a href="/unidades/<%= unidade._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
+                  <form action="/unidades/<%= unidade._id %>" method="post" onsubmit="return confirm('Excluir esta unidade?');">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="empty-state">Nenhuma unidade encontrada. Cadastre a primeira unidade.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

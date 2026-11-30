@@ -1,0 +1,61 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Pedidos</h1>
+    <p>Pedidos feitos pelos clientes da cantina.</p>
+  </div>
+</div>
+
+<section class="card">
+  <form action="/pedidos" method="get" class="toolbar">
+    <select name="status">
+      <option value="">Todos os status</option>
+      <option value="Pendente" <%= status === 'Pendente' ? 'selected' : '' %>>Pendente</option>
+      <option value="Pago" <%= status === 'Pago' ? 'selected' : '' %>>Pago</option>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
+    <% if (status) { %><a href="/pedidos" class="btn btn-ghost">Limpar</a><% } %>
+  </form>
+
+  <% if (pedidos.length) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Cliente</th>
+            <th>Data</th>
+            <th>Itens</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% pedidos.forEach(function(pedido) { %>
+            <tr>
+              <td><strong><%= pedido.numero || pedido._id %></strong></td>
+              <td><%= pedido.clienteNome || '-' %></td>
+              <td><%= formatDate(pedido.criadoEm) %></td>
+              <td><%= (pedido.itens || []).length %></td>
+              <td><%= formatMoney(pedido.total) %></td>
+              <td>
+                <span class="badge <%= pedido.status === 'Pago' ? 'badge-success' : 'badge-warning' %>">
+                  <%= pedido.status %>
+                </span>
+              </td>
+              <td class="text-right">
+                <a href="/pedidos/<%= pedido._id %>" class="btn btn-sm btn-secondary">Ver</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="empty-state">Nenhum pedido encontrado.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

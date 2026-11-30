@@ -1,0 +1,62 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1><%= titulo %></h1>
+    <p>Detalhes do pedido feito pelo cliente.</p>
+  </div>
+  <a href="/pedidos" class="btn btn-ghost">Voltar</a>
+</div>
+
+<section class="card">
+  <div class="form-grid">
+    <div class="field">
+      <span class="stat-label">Cliente</span>
+      <strong><%= pedido.clienteNome || '-' %></strong>
+    </div>
+    <div class="field">
+      <span class="stat-label">Data</span>
+      <strong><%= formatDate(pedido.criadoEm) %></strong>
+    </div>
+    <div class="field">
+      <span class="stat-label">Status</span>
+      <span class="badge <%= pedido.status === 'Pago' ? 'badge-success' : 'badge-warning' %>">
+        <%= pedido.status %>
+      </span>
+    </div>
+    <div class="field">
+      <span class="stat-label">Venda gerada</span>
+      <strong><%= pedido.vendaId ? String(pedido.vendaId) : 'Aguardando pagamento' %></strong>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Produto</th>
+        <th>Qtd.</th>
+        <th>Preço unit.</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% (pedido.itens || []).forEach(function(item) { %>
+        <tr>
+          <td><%= item.nome %></td>
+          <td><%= item.quantidade %></td>
+          <td><%= formatMoney(item.precoUnitario) %></td>
+          <td><%= formatMoney(item.subtotal) %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+
+  <div class="total-box">
+    <span>Total do pedido</span>
+    <strong><%= formatMoney(pedido.total) %></strong>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,78 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Produtos disponíveis</h1>
+    <p>Monte seu pedido com os produtos ativos da cantina.</p>
+  </div>
+  <a href="/cliente/pedidos" class="btn btn-secondary">Meus pedidos</a>
+</div>
+
+<section class="card">
+  <% if (produtos.length) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Descrição</th>
+            <th>Preço</th>
+            <th>Disponível</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% produtos.forEach(function(produto) { %>
+            <tr>
+              <td><strong><%= produto.nome %></strong></td>
+              <td class="descricao-cell"><%= produto.descricao || '-' %></td>
+              <td><%= formatMoney(produto.preco) %></td>
+              <td><%= produto.quantidade %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="empty-state">Nenhum produto disponível no momento.</p>
+  <% } %>
+</section>
+
+<section class="card form-card">
+  <div class="section-title">
+    <h2>Fazer pedido</h2>
+    <button type="button" class="btn btn-secondary btn-sm" id="adicionar-item">+ Adicionar item</button>
+  </div>
+
+  <form method="post" action="/cliente/pedidos">
+    <div class="table-responsive">
+      <table class="table itens-table">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th style="width: 130px;">Qtd.</th>
+            <th style="width: 140px;">Subtotal</th>
+            <th style="width: 90px;"></th>
+          </tr>
+        </thead>
+        <tbody id="itens-body"></tbody>
+      </table>
+    </div>
+
+    <div class="total-box">
+      <span>Total do pedido</span>
+      <strong id="total-venda">R$ 0,00</strong>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Fazer pedido</button>
+      <a href="/cliente/pedidos" class="btn btn-ghost">Meus pedidos</a>
+    </div>
+  </form>
+</section>
+
+<script>
+  window.PRODUTOS = <%- toJson(produtos) %>;
+  window.ITENS_INICIAIS = <%- toJson([{}]) %>;
+</script>
+
+<%- include('../partials/footer') %>

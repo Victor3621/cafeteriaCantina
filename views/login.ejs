@@ -22,6 +22,12 @@
       <strong>Usuário amostra:</strong><br>
       <%= process.env.ADMIN_EMAIL || 'admin@cafeteria.com' %> / <%= process.env.ADMIN_SENHA || 'admin123' %>
     </div>
+
+    <div class="login-hint">
+      <strong>Cliente amostra:</strong><br>
+      <%= clienteEmail %> / <%= clienteSenha %><br>
+      <a href="/cliente/login" class="link">Entrar na área do cliente</a>
+    </div>
   </section>
 </div>
 

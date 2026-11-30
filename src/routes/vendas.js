@@ -3,6 +3,7 @@
 const express = require('express');
 const { getDb } = require('../db');
 const { requireAuth } = require('../middleware/auth');
+const { creditarEstoque, debitarEstoque } = require('../services/estoque');
 const { flash, parseInteger, parseNumber, toObjectId } = require('../utils');
 
 const router = express.Router();
@@ -64,6 +65,9 @@ async function prepararItens(itensBrutos) {
     const produto = await produtos.findOne({ _id: item.produtoId });
 
     if (!produto) throw new Error('Um dos produtos selecionados não existe mais.');
+    if (produto.ativo === false) {
+      throw new Error(`O produto "${produto.nome}" está inativo e não pode ser vendido.`);
+    }
 
     const precoUnitario = Number(produto.preco) || 0;
 
@@ -90,53 +94,6 @@ function calcularTotais(itens, desconto) {
   }
 
   return { subtotal, total: subtotal - desconto };
-}
-
-async function debitarEstoque(itens) {
-  const produtos = getDb().collection('produtos');
-  const debitados = [];
-
-  try {
-    for (const item of itens) {
-      const atualizado = await produtos.findOneAndUpdate(
-        { _id: item.produtoId, quantidade: { $gte: item.quantidade } },
-        {
-          $inc: { quantidade: -item.quantidade },
-          $set: { atualizadoEm: new Date() },
-        },
-        { returnDocument: 'after' }
-      );
-
-      if (!atualizado) {
-        throw new Error(`Estoque insuficiente para "${item.nome}".`);
-      }
-
-      debitados.push({ produtoId: item.produtoId, quantidade: item.quantidade });
-    }
-  } catch (erro) {
-    await Promise.all(
-      debitados.map((item) =>
-        produtos.updateOne(
-          { _id: item.produtoId },
-          { $inc: { quantidade: item.quantidade } }
-        )
-      )
-    );
-    throw erro;
-  }
-}
-
-async function creditarEstoque(itens) {
-  const produtos = getDb().collection('produtos');
-
-  await Promise.all(
-    (itens || []).map((item) =>
-      produtos.updateOne(
-        { _id: item.produtoId },
-        { $inc: { quantidade: Number(item.quantidade) || 0 } }
-      )
-    )
-  );
 }
 
 function gerarNumero() {
@@ -169,6 +126,79 @@ function filtroPorPeriodo(query) {
   return conditions.length ? { $and: conditions } : {};
 }
 
+function chaveDoDia(data) {
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  const dia = String(data.getDate()).padStart(2, '0');
+  return `${ano}-${mes}-${dia}`;
+}
+
+function periodoDoGrafico(query) {
+  const formatoData = /^\d{4}-\d{2}-\d{2}$/;
+  const textoDe = String(query.de || '').trim();
+  const textoAte = String(query.ate || '').trim();
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+
+  let inicio = formatoData.test(textoDe) ? new Date(`${textoDe}T00:00:00`) : null;
+  let fim = formatoData.test(textoAte) ? new Date(`${textoAte}T00:00:00`) : null;
+
+  if (!inicio && !fim) {
+    inicio = new Date(hoje);
+    inicio.setDate(inicio.getDate() - 6);
+    fim = hoje;
+  } else if (!inicio) {
+    inicio = new Date(fim);
+  } else if (!fim) {
+    fim = inicio > hoje ? new Date(inicio) : hoje;
+  }
+
+  if (inicio > fim) {
+    const troca = inicio;
+    inicio = fim;
+    fim = troca;
+  }
+
+  // Evita centenas/milhares de barras quando o período é muito amplo.
+  const limiteDias = 90;
+  const totalDias = Math.floor((fim - inicio) / 86400000) + 1;
+  const limitado = totalDias > limiteDias;
+
+  if (limitado) {
+    inicio = new Date(fim);
+    inicio.setDate(inicio.getDate() - (limiteDias - 1));
+  }
+
+  return { inicio, fim, limitado };
+}
+
+function serieDeVendasPorDia(lista, query) {
+  const { inicio, fim, limitado } = periodoDoGrafico(query);
+  const dias = new Map();
+
+  for (let data = new Date(inicio); data <= fim; data.setDate(data.getDate() + 1)) {
+    const chave = chaveDoDia(data);
+    dias.set(chave, { dia: chave, total: 0, quantidade: 0 });
+  }
+
+  lista.forEach(function(venda) {
+    const dia = venda.criadoEm ? chaveDoDia(new Date(venda.criadoEm)) : null;
+    const ponto = dia && dias.get(dia);
+
+    if (ponto) {
+      ponto.total += Number(venda.total) || 0;
+      ponto.quantidade += 1;
+    }
+  });
+
+  return {
+    serie: Array.from(dias.values()),
+    inicio: chaveDoDia(inicio),
+    fim: chaveDoDia(fim),
+    limitado,
+  };
+}
+
 router.get('/', async (req, res, next) => {
   try {
     const filtro = filtroPorPeriodo(req.query);
@@ -197,6 +227,7 @@ router.get('/', async (req, res, next) => {
       quantidadeVendas: resumo[0]?.quantidade || 0,
       de: String(req.query.de || ''),
       ate: String(req.query.ate || ''),
+      grafico: serieDeVendasPorDia(lista, req.query),
     });
   } catch (erro) {
     next(erro);
@@ -207,7 +238,7 @@ router.get('/novo', async (req, res, next) => {
   try {
     const produtos = await getDb()
       .collection('produtos')
-      .find({ quantidade: { $gt: 0 } })
+      .find({ quantidade: { $gt: 0 }, ativo: { $ne: false } })
       .sort({ nome: 1 })
       .toArray();
 
@@ -281,7 +312,7 @@ router.get('/:id/editar', async (req, res, next) => {
 
     const produtos = await getDb()
       .collection('produtos')
-      .find({})
+      .find({ quantidade: { $gt: 0 }, ativo: { $ne: false } })
       .sort({ nome: 1 })
       .toArray();
 

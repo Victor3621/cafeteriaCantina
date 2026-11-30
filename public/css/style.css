@@ -162,6 +162,13 @@ h2 { font-size: 1.15rem; }
 .table th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table tbody tr:hover { background: #fffaf5; }
+
+.descricao-cell {
+  max-width: 280px;
+  color: var(--muted);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .text-right { text-align: right !important; }
 .muted { color: var(--muted); font-size: 0.82rem; }
 
@@ -286,6 +293,56 @@ label { font-weight: 600; font-size: 0.85rem; }
 .message-code { font-size: 4rem; font-weight: 800; color: var(--line); }
 .message-page h1 { margin: 8px 0; }
 .message-page p { color: var(--muted); margin-bottom: 24px; }
+
+.chart-scroll { overflow-x: auto; padding: 8px 0 4px; }
+
+.chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  min-width: min(100%, 560px);
+}
+
+.chart-col {
+  flex: 1 0 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.chart-valor {
+  font-size: 0.68rem;
+  color: var(--muted);
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+
+.chart-area {
+  height: 140px;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.chart-barra {
+  width: min(100%, 46px);
+  background: linear-gradient(180deg, var(--accent), var(--primary));
+  border-radius: 6px 6px 0 0;
+  transition: opacity 0.15s ease;
+}
+
+.chart-barra:hover { opacity: 0.8; }
+.chart-barra-vazia { background: var(--line); }
+
+.chart-dia {
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
 
 @media (max-width: 720px) {
   .container { width: min(100% - 24px, 1200px); margin-top: 20px; }

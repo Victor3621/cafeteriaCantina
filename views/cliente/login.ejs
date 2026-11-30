@@ -1,0 +1,35 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Área do cliente</h1>
+    <p>Escolha os produtos e faça seu pedido.</p>
+  </div>
+  <a href="/login" class="btn btn-ghost">Área da cantina</a>
+</div>
+
+<section class="card form-card">
+  <form method="post" action="/cliente/login">
+    <div class="form-grid">
+      <div class="field">
+        <label for="email">E-mail *</label>
+        <input id="email" name="email" type="email" value="<%= email %>" required>
+      </div>
+
+      <div class="field">
+        <label for="senha">Senha *</label>
+        <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Entrar</button>
+    </div>
+  </form>
+
+  <div class="login-hint">
+    Cliente de demonstração: <%= email %> / <%= senhaDemo %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

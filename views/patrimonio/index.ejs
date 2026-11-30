@@ -1,0 +1,73 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Patrimônio</h1>
+    <p>Bens alocados em cada unidade da cafeteria.</p>
+  </div>
+  <a href="/patrimonio/novo" class="btn btn-primary">Novo bem</a>
+</div>
+
+<section class="card">
+  <form action="/patrimonio" method="get" class="toolbar">
+    <input type="search" name="q" value="<%= busca %>" placeholder="Buscar por descrição ou observação">
+    <select name="unidade">
+      <option value="">Todas as unidades</option>
+      <% unidades.forEach(function(unidade) { %>
+        <option value="<%= unidade._id %>" <%= unidadeFiltro === String(unidade._id) ? 'selected' : '' %>>
+          <%= unidade.nome %>
+        </option>
+      <% }); %>
+    </select>
+    <button type="submit" class="btn btn-secondary">Filtrar</button>
+    <% if (busca || unidadeFiltro) { %><a href="/patrimonio" class="btn btn-ghost">Limpar</a><% } %>
+  </form>
+
+  <% if (bens.length) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Bem</th>
+            <th>Unidade</th>
+            <th>Qtd.</th>
+            <th>Estado</th>
+            <th>Valor</th>
+            <th>Aquisição</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bens.forEach(function(bem) { %>
+            <% var unidade = unidadesPorId[String(bem.unidadeId)]; %>
+            <% var classeEstado = bem.estado === 'Defeito' ? 'badge-danger' : (bem.estado === 'Regular' ? 'badge-warning' : 'badge-success'); %>
+            <tr>
+              <td>
+                <strong><%= bem.descricao %></strong>
+                <% if (bem.observacoes) { %><div class="muted"><%= bem.observacoes %></div><% } %>
+              </td>
+              <td><%= unidade ? unidade.nome : '-' %></td>
+              <td><%= bem.quantidade %></td>
+              <td><span class="badge <%= classeEstado %>"><%= bem.estado || '-' %></span></td>
+              <td><%= formatMoney(bem.valor) %></td>
+              <td><%= bem.aquisicao ? toDateInput(bem.aquisicao) : '-' %></td>
+              <td class="text-right">
+                <div class="row-actions">
+                  <a href="/patrimonio/<%= bem._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
+                  <form action="/patrimonio/<%= bem._id %>" method="post" onsubmit="return confirm('Excluir este bem?');">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="empty-state">Nenhum bem encontrado. Cadastre o primeiro bem do patrimônio.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

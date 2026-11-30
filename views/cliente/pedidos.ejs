@@ -1,0 +1,56 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Meus pedidos</h1>
+    <p>Acompanhe seus pedidos e simule o pagamento.</p>
+  </div>
+  <a href="/cliente" class="btn btn-primary">Novo pedido</a>
+</div>
+
+<section class="card">
+  <% if (pedidos.length) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Pedido</th>
+            <th>Data</th>
+            <th>Itens</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% pedidos.forEach(function(pedido) { %>
+            <tr>
+              <td><strong><%= pedido.numero || pedido._id %></strong></td>
+              <td><%= formatDate(pedido.criadoEm) %></td>
+              <td><%= (pedido.itens || []).length %></td>
+              <td><%= formatMoney(pedido.total) %></td>
+              <td>
+                <span class="badge <%= pedido.status === 'Pago' ? 'badge-success' : 'badge-warning' %>">
+                  <%= pedido.status %>
+                </span>
+              </td>
+              <td class="text-right">
+                <% if (pedido.status !== 'Pago') { %>
+                  <form action="/cliente/pedidos/<%= pedido._id %>/pagar" method="post">
+                    <button type="submit" class="btn btn-sm btn-primary">Pagar</button>
+                  </form>
+                <% } else { %>
+                  <span class="muted">Concluído</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="empty-state">Você ainda não fez nenhum pedido.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

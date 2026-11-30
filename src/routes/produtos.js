@@ -9,6 +9,10 @@ const router = express.Router();
 
 router.use(requireAuth);
 
+function limiteEstoqueBaixo() {
+  return Number(process.env.ESTOQUE_BAIXO) || 5;
+}
+
 function dadosDoFormulario(body) {
   return {
     nome: String(body.nome || '').trim(),
@@ -17,6 +21,7 @@ function dadosDoFormulario(body) {
     descricao: String(body.descricao || '').trim(),
     preco: parseNumber(body.preco),
     quantidade: parseInteger(body.quantidade),
+    ativo: ['on', 'true', '1'].includes(String(body.ativo)),
   };
 }
 
@@ -29,6 +34,11 @@ function validar(dados) {
   }
   if (!Number.isInteger(dados.quantidade) || dados.quantidade < 0) {
     erros.push('Informe uma quantidade válida (número inteiro maior ou igual a zero).');
+  }
+  if (dados.ativo && dados.quantidade <= limiteEstoqueBaixo()) {
+    erros.push(
+      `Produtos com estoque igual ou menor que ${limiteEstoqueBaixo()} não podem ficar ativos.`
+    );
   }
 
   return erros;
@@ -67,7 +77,8 @@ router.get('/', async (req, res, next) => {
 router.get('/novo', (req, res) => {
   res.render('produtos/form', {
     titulo: 'Novo produto',
-    produto: { preco: 0, quantidade: 0 },
+    produto: { preco: 0, quantidade: 0, ativo: false },
+    limiteEstoqueBaixo: limiteEstoqueBaixo(),
     erros: [],
   });
 });
@@ -81,6 +92,7 @@ router.post('/', async (req, res, next) => {
       return res.status(400).render('produtos/form', {
         titulo: 'Novo produto',
         produto: dados,
+        limiteEstoqueBaixo: limiteEstoqueBaixo(),
         erros,
       });
     }
@@ -112,6 +124,7 @@ router.get('/:id/editar', async (req, res, next) => {
     return res.render('produtos/form', {
       titulo: 'Editar produto',
       produto,
+      limiteEstoqueBaixo: limiteEstoqueBaixo(),
       erros: [],
     });
   } catch (erro) {
@@ -134,6 +147,7 @@ router.put('/:id', async (req, res, next) => {
       return res.status(400).render('produtos/form', {
         titulo: 'Editar produto',
         produto: { ...dados, _id: id },
+        limiteEstoqueBaixo: limiteEstoqueBaixo(),
         erros,
       });
     }

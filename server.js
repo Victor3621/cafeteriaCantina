@@ -8,7 +8,7 @@ const session = require('express-session');
 const methodOverride = require('method-override');
 
 const { connect, close, getDb, dbName } = require('./src/db');
-const { seedUsuarioAdmin } = require('./src/seed');
+const { seedClienteDemo, seedUsuarioAdmin } = require('./src/seed');
 const { requireAuth } = require('./src/middleware/auth');
 const { formatDate, formatMoney, toDateInput, toJson } = require('./src/utils');
 
@@ -16,6 +16,10 @@ const authRoutes = require('./src/routes/auth');
 const produtosRoutes = require('./src/routes/produtos');
 const vendasRoutes = require('./src/routes/vendas');
 const usuariosRoutes = require('./src/routes/usuarios');
+const unidadesRoutes = require('./src/routes/unidades');
+const patrimonioRoutes = require('./src/routes/patrimonio');
+const clienteRoutes = require('./src/routes/cliente');
+const pedidosRoutes = require('./src/routes/pedidos');
 
 const app = express();
 
@@ -54,6 +58,7 @@ app.use((req, res, next) => {
   res.locals.flash = req.session.flash || [];
   req.session.flash = [];
   res.locals.usuario = req.session.usuario || null;
+  res.locals.cliente = req.session.cliente || null;
   next();
 });
 
@@ -66,6 +71,10 @@ app.use('/', authRoutes);
 app.use('/produtos', produtosRoutes);
 app.use('/vendas', vendasRoutes);
 app.use('/usuarios', usuariosRoutes);
+app.use('/unidades', unidadesRoutes);
+app.use('/patrimonio', patrimonioRoutes);
+app.use('/cliente', clienteRoutes);
+app.use('/pedidos', pedidosRoutes);
 
 app.get('/', requireAuth, async (req, res, next) => {
   try {
@@ -131,11 +140,17 @@ async function iniciar() {
   await connect();
 
   const resultado = await seedUsuarioAdmin();
+  const cliente = await seedClienteDemo();
   console.log(`Conectado ao MongoDB. Banco: ${dbName}`);
   console.log(
     resultado.criado
       ? `Usuário amostra criado: ${resultado.email}`
       : `Usuário amostra já existe: ${resultado.email}`
+  );
+  console.log(
+    cliente.criado
+      ? `Cliente amostra criado: ${cliente.email}`
+      : `Cliente amostra já existe: ${cliente.email}`
   );
 
   const porta = Number(process.env.PORT) || 3000;

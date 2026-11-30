@@ -107,6 +107,11 @@ router.get('/:id/editar', async (req, res, next) => {
       return res.redirect('/usuarios');
     }
 
+    if (usuario.perfil === 'admin') {
+      flash(req, 'error', 'Usuários administradores não podem ser editados.');
+      return res.redirect('/usuarios');
+    }
+
     res.render('usuarios/form', {
       titulo: 'Editar usuário',
       usuario,
@@ -123,6 +128,18 @@ router.put('/:id', async (req, res, next) => {
 
     if (!id) {
       flash(req, 'error', 'Usuário inválido.');
+      return res.redirect('/usuarios');
+    }
+
+    const alvo = await getDb().collection('usuarios').findOne({ _id: id });
+
+    if (!alvo) {
+      flash(req, 'error', 'Usuário não encontrado.');
+      return res.redirect('/usuarios');
+    }
+
+    if (alvo.perfil === 'admin') {
+      flash(req, 'error', 'Usuários administradores não podem ser editados.');
       return res.redirect('/usuarios');
     }
 
@@ -189,17 +206,14 @@ router.delete('/:id', async (req, res, next) => {
       return res.redirect('/usuarios');
     }
 
-    if (String(id) === req.session.usuario.id) {
-      flash(req, 'error', 'Você não pode excluir o usuário logado.');
+    if (alvo.perfil === 'admin') {
+      flash(req, 'error', 'Usuários administradores não podem ser excluídos.');
       return res.redirect('/usuarios');
     }
 
-    if (alvo.perfil === 'admin') {
-      const totalAdmins = await usuarios.countDocuments({ perfil: 'admin' });
-      if (totalAdmins <= 1) {
-        flash(req, 'error', 'Não é possível excluir o último administrador.');
-        return res.redirect('/usuarios');
-      }
+    if (String(id) === req.session.usuario.id) {
+      flash(req, 'error', 'Você não pode excluir o usuário logado.');
+      return res.redirect('/usuarios');
     }
 
     await usuarios.deleteOne({ _id: id });

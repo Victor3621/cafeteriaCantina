@@ -18,4 +18,11 @@ function requireAdmin(req, res, next) {
   return res.redirect('/');
 }
 
-module.exports = { requireAuth, requireAdmin };
+function requireCliente(req, res, next) {
+  if (req.session && req.session.cliente) {
+    return next();
+  }
+  return res.redirect('/cliente/login');
+}
+
+module.exports = { requireAuth, requireAdmin, requireCliente };

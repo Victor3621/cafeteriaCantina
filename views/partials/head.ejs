@@ -19,7 +19,10 @@
     <a href="/" class="<%= titulo === 'Painel' ? 'active' : '' %>">Painel</a>
     <a href="/produtos" class="<%= titulo && titulo.includes('produto') ? 'active' : '' %>">Produtos</a>
     <a href="/vendas" class="<%= titulo && titulo.includes('venda') ? 'active' : '' %>">Vendas</a>
+    <a href="/pedidos" class="<%= titulo && titulo.toLowerCase().includes('pedido') ? 'active' : '' %>">Pedidos</a>
     <% if (usuario.perfil === 'admin') { %>
+      <a href="/unidades" class="<%= titulo && titulo.includes('unidade') ? 'active' : '' %>">Unidades</a>
+      <a href="/patrimonio" class="<%= titulo && titulo.toLowerCase().includes('patrim') ? 'active' : '' %>">Patrimônio</a>
       <a href="/usuarios" class="<%= titulo && titulo.includes('usuário') ? 'active' : '' %>">Usuários</a>
     <% } %>
   </nav>
@@ -27,6 +30,24 @@
   <div class="user-area">
     <span class="user-name"><%= usuario.nome %></span>
     <form action="/logout" method="post">
+      <button type="submit" class="btn btn-ghost btn-sm">Sair</button>
+    </form>
+  </div>
+</header>
+<% } else if (cliente) { %>
+<header class="topbar">
+  <a class="brand" href="/cliente">
+    <img src="/images/logo.webp" alt="Cafeteria Cantina" class="logo-img">
+  </a>
+
+  <nav class="nav">
+    <a href="/cliente" class="<%= titulo === 'Produtos' ? 'active' : '' %>">Produtos</a>
+    <a href="/cliente/pedidos" class="<%= titulo && titulo.includes('pedido') ? 'active' : '' %>">Meus pedidos</a>
+  </nav>
+
+  <div class="user-area">
+    <span class="user-name"><%= cliente.nome %></span>
+    <form action="/cliente/logout" method="post">
       <button type="submit" class="btn btn-ghost btn-sm">Sair</button>
     </form>
   </div>

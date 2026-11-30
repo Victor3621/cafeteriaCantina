@@ -35,6 +35,34 @@ async function seedUsuarioAdmin() {
   return { criado: true, email, nome };
 }
 
+async function seedClienteDemo() {
+  await connect();
+
+  const clientes = getDb().collection('clientes');
+  const email = normalizeEmail(process.env.CLIENTE_EMAIL || 'cliente@cantina.com');
+  const nome = process.env.CLIENTE_NOME || 'Cliente Demonstração';
+  const senha = process.env.CLIENTE_SENHA || 'cliente123';
+
+  const existente = await clientes.findOne({ email });
+
+  if (existente) {
+    return { criado: false, email, nome: existente.nome };
+  }
+
+  const agora = new Date();
+
+  await clientes.insertOne({
+    nome,
+    email,
+    senhaHash: await bcrypt.hash(senha, 10),
+    ativo: true,
+    criadoEm: agora,
+    atualizadoEm: agora,
+  });
+
+  return { criado: true, email, nome };
+}
+
 if (require.main === module) {
   (async () => {
     let codigoSaida = 0;
@@ -45,6 +73,13 @@ if (require.main === module) {
         resultado.criado
           ? `Usuário amostra criado no banco: ${resultado.email}`
           : `Usuário amostra já existe no banco: ${resultado.email}`
+      );
+
+      const cliente = await seedClienteDemo();
+      console.log(
+        cliente.criado
+          ? `Cliente amostra criado no banco: ${cliente.email}`
+          : `Cliente amostra já existe no banco: ${cliente.email}`
       );
     } catch (erro) {
       console.error('Erro ao criar usuário amostra:', erro.message);
@@ -57,4 +92,4 @@ if (require.main === module) {
   })();
 }
 
-module.exports = { seedUsuarioAdmin };
+module.exports = { seedUsuarioAdmin, seedClienteDemo };

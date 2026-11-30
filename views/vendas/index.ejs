@@ -9,6 +9,38 @@
 </div>
 
 <section class="card">
+  <div class="card-header">
+    <h2>Vendas por dia</h2>
+    <span class="muted">
+      <%= grafico.inicio %> a <%= grafico.fim %>
+      <% if (grafico.limitado) { %>(mostrando os últimos 90 dias do período)<% } %>
+    </span>
+  </div>
+
+  <% var maximoGrafico = 0; %>
+  <% grafico.serie.forEach(function(ponto) { if (ponto.total > maximoGrafico) maximoGrafico = ponto.total; }); %>
+
+  <% if (maximoGrafico > 0) { %>
+    <div class="chart-scroll">
+      <div class="chart">
+        <% grafico.serie.forEach(function(ponto) { %>
+          <% var alturaBarra = Math.max(3, Math.round((ponto.total / maximoGrafico) * 100)); %>
+          <div class="chart-col" title="<%= ponto.dia %>: <%= formatMoney(ponto.total) %> em <%= ponto.quantidade %> venda(s)">
+            <span class="chart-valor"><%= ponto.total > 0 ? formatMoney(ponto.total) : '' %></span>
+            <div class="chart-area">
+              <div class="chart-barra <%= ponto.total > 0 ? '' : 'chart-barra-vazia' %>" style="height: <%= alturaBarra %>%"></div>
+            </div>
+            <span class="chart-dia"><%= ponto.dia.slice(5) %></span>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  <% } else { %>
+    <p class="empty-state">Nenhuma venda registrada no período do gráfico.</p>
+  <% } %>
+</section>
+
+<section class="card">
   <form action="/vendas" method="get" class="toolbar">
     <label class="inline-field">
       <span>De</span>

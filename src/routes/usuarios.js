@@ -4,6 +4,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { getDb } = require('../db');
 const { requireAdmin, requireAuth } = require('../middleware/auth');
+const { PERFIS, normalizarPerfil } = require('../middleware/permissions');
 const { flash, normalizeEmail, toObjectId } = require('../utils');
 
 const router = express.Router();
@@ -15,7 +16,7 @@ function dadosDoFormulario(body) {
     nome: String(body.nome || '').trim(),
     email: normalizeEmail(body.email),
     senha: String(body.senha || ''),
-    perfil: body.perfil === 'admin' ? 'admin' : 'funcionario',
+    perfil: body.perfil === 'financeiro' ? 'financeiro' : 'balcao',
     ativo: ['on', 'true', '1'].includes(String(body.ativo)),
   };
 }
@@ -54,7 +55,8 @@ router.get('/', async (req, res, next) => {
 router.get('/novo', (req, res) => {
   res.render('usuarios/form', {
     titulo: 'Novo usuário',
-    usuario: { perfil: 'funcionario', ativo: true },
+    usuario: { perfil: 'balcao', ativo: true },
+    perfis: PERFIS,
     erros: [],
   });
 });
@@ -75,6 +77,7 @@ router.post('/', async (req, res, next) => {
       return res.status(400).render('usuarios/form', {
         titulo: 'Novo usuário',
         usuario: dados,
+        perfis: PERFIS,
         erros,
       });
     }
@@ -114,7 +117,8 @@ router.get('/:id/editar', async (req, res, next) => {
 
     res.render('usuarios/form', {
       titulo: 'Editar usuário',
-      usuario,
+      usuario: { ...usuario, perfil: normalizarPerfil(usuario.perfil) },
+      perfis: PERFIS,
       erros: [],
     });
   } catch (erro) {
@@ -158,6 +162,7 @@ router.put('/:id', async (req, res, next) => {
       return res.status(400).render('usuarios/form', {
         titulo: 'Editar usuário',
         usuario: { ...dados, _id: id },
+        perfis: PERFIS,
         erros,
       });
     }

@@ -36,6 +36,12 @@ async function criarIndices() {
   await db.collection('pedidos').createIndex({ criadoEm: -1 });
 
   try {
+    await db.collection('categorias').createIndex({ nome: 1 }, { unique: true });
+  } catch (erro) {
+    console.warn('Não foi possível criar índice único de categoria:', erro.message);
+  }
+
+  try {
     await db.collection('usuarios').createIndex({ email: 1 }, { unique: true });
   } catch (erro) {
     console.warn('Não foi possível criar índice único de e-mail:', erro.message);

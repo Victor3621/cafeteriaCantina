@@ -3,11 +3,12 @@
 const express = require('express');
 const { getDb } = require('../db');
 const { requireAuth } = require('../middleware/auth');
+const { exigirPermissao } = require('../middleware/permissions');
 const { toObjectId } = require('../utils');
 
 const router = express.Router();
 
-router.use(requireAuth);
+router.use(requireAuth, exigirPermissao('pedidos'));
 
 router.get('/', async (req, res, next) => {
   try {

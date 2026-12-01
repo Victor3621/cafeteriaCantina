@@ -1,0 +1,100 @@
+<%- include('../partials/head') %>
+
+<div class="page-header">
+  <div>
+    <h1>Categorias</h1>
+    <p>Cadastre as categorias que serão usadas nos produtos.</p>
+  </div>
+</div>
+
+<% if (erros && erros.length) { %>
+  <div class="alert alert-error">
+    <ul>
+      <% erros.forEach(function(erro) { %><li><%= erro %></li><% }); %>
+    </ul>
+  </div>
+<% } %>
+
+<% if (pode('categorias', 'criar')) { %>
+  <section class="card form-card">
+    <div class="card-header">
+      <h2><%= categoria && categoria._id ? 'Editar categoria' : 'Nova categoria' %></h2>
+      <% if (categoria && categoria._id) { %>
+        <a href="/categorias" class="link">Cancelar edição</a>
+      <% } %>
+    </div>
+
+    <form method="post" action="<%= categoria && categoria._id ? '/categorias/' + categoria._id : '/categorias' %>">
+      <% if (categoria && categoria._id) { %>
+        <input type="hidden" name="_method" value="PUT">
+      <% } %>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="nome">Nome *</label>
+          <input id="nome" name="nome" value="<%= categoria.nome || '' %>" placeholder="Ex.: Bebidas" required>
+        </div>
+
+        <div class="field">
+          <label for="descricao">Descrição</label>
+          <input id="descricao" name="descricao" value="<%= categoria.descricao || '' %>" placeholder="Opcional">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary"><%= categoria && categoria._id ? 'Salvar alterações' : 'Criar categoria' %></button>
+        <% if (categoria && categoria._id) { %>
+          <a href="/categorias" class="btn btn-ghost">Cancelar</a>
+        <% } %>
+      </div>
+    </form>
+  </section>
+<% } %>
+
+<section class="card">
+  <% if (categorias.length) { %>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Categoria</th>
+            <th>Descrição</th>
+            <th>Produtos</th>
+            <th>Criada em</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% categorias.forEach(function(item) { %>
+            <tr>
+              <td><strong><%= item.nome %></strong></td>
+              <td><%= item.descricao || '-' %></td>
+              <td><span class="badge badge-neutral"><%= produtosPorCategoria[item.nome] || 0 %></span></td>
+              <td><%= formatDate(item.criadoEm) %></td>
+              <td class="text-right">
+                <div class="row-actions">
+                  <% if (pode('categorias', 'editar')) { %>
+                    <a href="/categorias/<%= item._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
+                  <% } %>
+                  <% if (pode('categorias', 'excluir')) { %>
+                    <form action="/categorias/<%= item._id %>" method="post" onsubmit="return confirm('Excluir esta categoria?');">
+                      <input type="hidden" name="_method" value="DELETE">
+                      <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                    </form>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <p class="empty-state">
+      Nenhuma categoria cadastrada.
+      <% if (pode('categorias', 'criar')) { %>Use o formulário acima para criar a primeira.<% } %>
+    </p>
+  <% } %>
+</section>
+
+<%- include('../partials/footer') %>

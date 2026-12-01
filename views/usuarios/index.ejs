@@ -29,7 +29,7 @@
               <td><%= item.email %></td>
               <td>
                 <span class="badge <%= item.perfil === 'admin' ? 'badge-info' : 'badge-neutral' %>">
-                  <%= item.perfil === 'admin' ? 'Administrador' : 'Funcionário' %>
+                  <%= rotuloPerfil(item.perfil) %>
                 </span>
               </td>
               <td>

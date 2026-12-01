@@ -8,12 +8,14 @@ const session = require('express-session');
 const methodOverride = require('method-override');
 
 const { connect, close, getDb, dbName } = require('./src/db');
-const { seedClienteDemo, seedUsuarioAdmin } = require('./src/seed');
+const { seedClienteDemo, seedUsuarioAdmin, seedCategorias } = require('./src/seed');
 const { requireAuth } = require('./src/middleware/auth');
+const { pode, normalizarPerfil, rotuloPerfil } = require('./src/middleware/permissions');
 const { formatDate, formatMoney, toDateInput, toJson } = require('./src/utils');
 
 const authRoutes = require('./src/routes/auth');
 const produtosRoutes = require('./src/routes/produtos');
+const categoriasRoutes = require('./src/routes/categorias');
 const vendasRoutes = require('./src/routes/vendas');
 const usuariosRoutes = require('./src/routes/usuarios');
 const unidadesRoutes = require('./src/routes/unidades');
@@ -59,6 +61,9 @@ app.use((req, res, next) => {
   req.session.flash = [];
   res.locals.usuario = req.session.usuario || null;
   res.locals.cliente = req.session.cliente || null;
+  res.locals.pode = function (modulo, acao) {
+    return pode(req.session.usuario, modulo, acao);
+  };
   next();
 });
 
@@ -66,9 +71,12 @@ app.locals.formatMoney = formatMoney;
 app.locals.formatDate = formatDate;
 app.locals.toDateInput = toDateInput;
 app.locals.toJson = toJson;
+app.locals.normalizarPerfil = normalizarPerfil;
+app.locals.rotuloPerfil = rotuloPerfil;
 
 app.use('/', authRoutes);
 app.use('/produtos', produtosRoutes);
+app.use('/categorias', categoriasRoutes);
 app.use('/vendas', vendasRoutes);
 app.use('/usuarios', usuariosRoutes);
 app.use('/unidades', unidadesRoutes);
@@ -141,6 +149,7 @@ async function iniciar() {
 
   const resultado = await seedUsuarioAdmin();
   const cliente = await seedClienteDemo();
+  const categorias = await seedCategorias();
   console.log(`Conectado ao MongoDB. Banco: ${dbName}`);
   console.log(
     resultado.criado
@@ -151,6 +160,11 @@ async function iniciar() {
     cliente.criado
       ? `Cliente amostra criado: ${cliente.email}`
       : `Cliente amostra já existe: ${cliente.email}`
+  );
+  console.log(
+    categorias.criadas
+      ? `${categorias.criadas} categoria(s) criada(s).`
+      : 'Categorias já cadastradas.'
   );
 
   const porta = Number(process.env.PORT) || 3000;

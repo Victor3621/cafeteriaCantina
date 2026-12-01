@@ -6,8 +6,12 @@
     <p>Resumo do dia a dia da cantina.</p>
   </div>
   <div class="header-actions">
-    <a href="/produtos/novo" class="btn btn-secondary">Novo produto</a>
-    <a href="/vendas/novo" class="btn btn-primary">Nova venda</a>
+    <% if (pode('produtos', 'criar')) { %>
+      <a href="/produtos/novo" class="btn btn-secondary">Novo produto</a>
+    <% } %>
+    <% if (pode('vendas', 'criar')) { %>
+      <a href="/vendas/novo" class="btn btn-primary">Nova venda</a>
+    <% } %>
   </div>
 </div>
 
@@ -54,7 +58,11 @@
             <tr>
               <td><%= produto.nome %></td>
               <td><span class="badge badge-warning"><%= produto.quantidade %></span></td>
-              <td class="text-right"><a class="link" href="/produtos/<%= produto._id %>/editar">Editar</a></td>
+              <td class="text-right">
+                <% if (pode('produtos', 'editar')) { %>
+                  <a class="link" href="/produtos/<%= produto._id %>/editar">Editar</a>
+                <% } %>
+              </td>
             </tr>
           <% }); %>
         </tbody>

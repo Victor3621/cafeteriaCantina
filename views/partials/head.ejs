@@ -17,12 +17,25 @@
 
   <nav class="nav">
     <a href="/" class="<%= titulo === 'Painel' ? 'active' : '' %>">Painel</a>
-    <a href="/produtos" class="<%= titulo && titulo.includes('produto') ? 'active' : '' %>">Produtos</a>
-    <a href="/vendas" class="<%= titulo && titulo.includes('venda') ? 'active' : '' %>">Vendas</a>
-    <a href="/pedidos" class="<%= titulo && titulo.toLowerCase().includes('pedido') ? 'active' : '' %>">Pedidos</a>
-    <% if (usuario.perfil === 'admin') { %>
+    <% if (pode('produtos')) { %>
+      <a href="/produtos" class="<%= titulo && titulo.includes('produto') ? 'active' : '' %>">Produtos</a>
+    <% } %>
+    <% if (pode('categorias')) { %>
+      <a href="/categorias" class="<%= titulo && titulo.toLowerCase().includes('categoria') ? 'active' : '' %>">Categorias</a>
+    <% } %>
+    <% if (pode('vendas')) { %>
+      <a href="/vendas" class="<%= titulo && titulo.includes('venda') ? 'active' : '' %>">Vendas</a>
+    <% } %>
+    <% if (pode('pedidos')) { %>
+      <a href="/pedidos" class="<%= titulo && titulo.toLowerCase().includes('pedido') ? 'active' : '' %>">Pedidos</a>
+    <% } %>
+    <% if (pode('unidades')) { %>
       <a href="/unidades" class="<%= titulo && titulo.includes('unidade') ? 'active' : '' %>">Unidades</a>
+    <% } %>
+    <% if (pode('patrimonio')) { %>
       <a href="/patrimonio" class="<%= titulo && titulo.toLowerCase().includes('patrim') ? 'active' : '' %>">Patrimônio</a>
+    <% } %>
+    <% if (pode('usuarios')) { %>
       <a href="/usuarios" class="<%= titulo && titulo.includes('usuário') ? 'active' : '' %>">Usuários</a>
     <% } %>
   </nav>

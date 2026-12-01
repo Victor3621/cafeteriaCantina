@@ -41,9 +41,14 @@
       <div class="field">
         <label for="perfil">Perfil</label>
         <select id="perfil" name="perfil">
-          <option value="funcionario" <%= usuario.perfil !== 'admin' ? 'selected' : '' %>>Funcionário</option>
-          <option value="admin" <%= usuario.perfil === 'admin' ? 'selected' : '' %>>Administrador</option>
+          <% perfis.forEach(function(perfil) { %>
+            <option value="<%= perfil.valor %>" <%= normalizarPerfil(usuario.perfil) === perfil.valor ? 'selected' : '' %>><%= perfil.rotulo %></option>
+          <% }); %>
         </select>
+        <small class="muted">
+          Financeiro: acesso completo ao estoque e às vendas.<br>
+          Balcão: realiza vendas, consulta o estoque e cadastra produtos.
+        </small>
       </div>
 
       <div class="field checkbox-field">

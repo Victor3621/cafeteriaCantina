@@ -5,6 +5,7 @@ Sistema web simples para gerenciar **estoque**, **vendas/financeiro** e **usuár
 ## Coleções usadas
 
 - `produtos` — cadastro de produtos e quantidade em estoque.
+- `categorias` — categorias usadas para classificar os produtos.
 - `vendas` — registro financeiro das vendas (itens, desconto, total, forma de pagamento).
 - `usuarios` — contas de acesso, com senha armazenada em hash (bcrypt).
 
@@ -59,7 +60,12 @@ npm run seed
 
 ### Produtos (estoque)
 - Criar, listar, buscar, editar e excluir produtos.
+- A categoria é escolhida em uma lista, cadastrada previamente na área de Categorias.
 - Controle de quantidade e status de estoque baixo.
+
+### Categorias
+- Página própria para criar, renomear e excluir categorias.
+- Renomear uma categoria atualiza automaticamente os produtos vinculados.
 
 ### Vendas (financeiro)
 - Criar, listar, filtrar por período, detalhar, editar e excluir vendas.
@@ -67,9 +73,12 @@ npm run seed
 - Ao salvar uma venda, o estoque dos produtos é baixado automaticamente.
 - Ao editar ou excluir uma venda, o estoque é ajustado/estornado.
 
-### Usuários
+### Usuários e permissões
 - Criar, listar, editar e excluir usuários (somente administradores).
-- Perfis `admin` e `funcionario`; senha com hash e atualização opcional da senha no formulário.
+- Perfis de funcionário: **Financeiro** e **Balcão**. Senha com hash e atualização opcional da senha no formulário.
+- **Financeiro:** acesso completo ao estoque (produtos e categorias) e às vendas.
+- **Balcão:** consulta e gerencia o estoque (incluindo criar produtos e categorias), consulta e registra vendas.
+- **Administrador:** vê e faz tudo, incluindo pedidos, unidades, patrimônio e usuários.
 - Não é possível excluir o próprio usuário logado nem o último administrador.
 
 ## Observações

@@ -35,6 +35,50 @@ async function seedUsuarioAdmin() {
   return { criado: true, email, nome };
 }
 
+const CATEGORIAS_PADRAO = ['Bebidas', 'Salgados', 'Doces', 'Cafés'];
+
+async function seedCategorias() {
+  await connect();
+
+  const db = getDb();
+  const categorias = db.collection('categorias');
+
+  if ((await categorias.countDocuments({})) > 0) {
+    return { criadas: 0 };
+  }
+
+  // Migra as categorias que já existiam como texto livre nos produtos.
+  const nomesDosProdutos = await db.collection('produtos').distinct('categoria');
+  const vistos = new Set();
+  const nomes = [];
+
+  nomesDosProdutos.forEach(function (nome) {
+    const limpo = String(nome || '').trim();
+    const chave = limpo.toLowerCase();
+
+    if (!limpo || vistos.has(chave)) return;
+
+    vistos.add(chave);
+    nomes.push(limpo);
+  });
+
+  const lista = nomes.length ? nomes : CATEGORIAS_PADRAO;
+  const agora = new Date();
+  let criadas = 0;
+
+  for (const nome of lista) {
+    const resultado = await categorias.updateOne(
+      { nome },
+      { $setOnInsert: { nome, descricao: '', criadoEm: agora, atualizadoEm: agora } },
+      { upsert: true }
+    );
+
+    if (resultado.upsertedCount) criadas += 1;
+  }
+
+  return { criadas };
+}
+
 async function seedClienteDemo() {
   await connect();
 
@@ -81,6 +125,13 @@ if (require.main === module) {
           ? `Cliente amostra criado no banco: ${cliente.email}`
           : `Cliente amostra já existe no banco: ${cliente.email}`
       );
+
+      const categorias = await seedCategorias();
+      console.log(
+        categorias.criadas
+          ? `${categorias.criadas} categoria(s) criada(s) no banco.`
+          : 'Categorias já existem no banco.'
+      );
     } catch (erro) {
       console.error('Erro ao criar usuário amostra:', erro.message);
       codigoSaida = 1;
@@ -92,4 +143,4 @@ if (require.main === module) {
   })();
 }
 
-module.exports = { seedUsuarioAdmin, seedClienteDemo };
+module.exports = { seedUsuarioAdmin, seedClienteDemo, seedCategorias };

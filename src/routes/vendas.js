@@ -3,12 +3,13 @@
 const express = require('express');
 const { getDb } = require('../db');
 const { requireAuth } = require('../middleware/auth');
+const { exigirPermissao } = require('../middleware/permissions');
 const { creditarEstoque, debitarEstoque } = require('../services/estoque');
 const { flash, parseInteger, parseNumber, toObjectId } = require('../utils');
 
 const router = express.Router();
 
-router.use(requireAuth);
+router.use(requireAuth, exigirPermissao('vendas'));
 
 function dadosDoFormulario(body) {
   const itensBrutos = body.itens && typeof body.itens === 'object' ? body.itens : {};
@@ -234,7 +235,7 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-router.get('/novo', async (req, res, next) => {
+router.get('/novo', exigirPermissao('vendas', 'criar'), async (req, res, next) => {
   try {
     const produtos = await getDb()
       .collection('produtos')
@@ -259,7 +260,7 @@ router.get('/novo', async (req, res, next) => {
   }
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', exigirPermissao('vendas', 'criar'), async (req, res, next) => {
   try {
     const dados = dadosDoFormulario(req.body);
 
@@ -300,7 +301,7 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-router.get('/:id/editar', async (req, res, next) => {
+router.get('/:id/editar', exigirPermissao('vendas', 'editar'), async (req, res, next) => {
   try {
     const id = toObjectId(req.params.id);
     const venda = id && (await getDb().collection('vendas').findOne({ _id: id }));
@@ -336,7 +337,7 @@ router.get('/:id/editar', async (req, res, next) => {
   }
 });
 
-router.put('/:id', async (req, res, next) => {
+router.put('/:id', exigirPermissao('vendas', 'editar'), async (req, res, next) => {
   let venda = null;
   let itensNovos = null;
   let estoqueAntigoEstornado = false;
@@ -416,7 +417,7 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', exigirPermissao('vendas', 'excluir'), async (req, res, next) => {
   try {
     const id = toObjectId(req.params.id);
     const venda = id && (await getDb().collection('vendas').findOne({ _id: id }));

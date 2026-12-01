@@ -5,7 +5,9 @@
     <h1>Produtos</h1>
     <p>Controle de estoque da cantina.</p>
   </div>
-  <a href="/produtos/novo" class="btn btn-primary">Novo produto</a>
+  <% if (pode('produtos', 'criar')) { %>
+    <a href="/produtos/novo" class="btn btn-primary">Novo produto</a>
+  <% } %>
 </div>
 
 <section class="card">
@@ -57,11 +59,15 @@
               </td>
               <td class="text-right">
                 <div class="row-actions">
-                  <a href="/produtos/<%= produto._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
-                  <form action="/produtos/<%= produto._id %>" method="post" onsubmit="return confirm('Excluir este produto?');">
-                    <input type="hidden" name="_method" value="DELETE">
-                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
-                  </form>
+                  <% if (pode('produtos', 'editar')) { %>
+                    <a href="/produtos/<%= produto._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
+                  <% } %>
+                  <% if (pode('produtos', 'excluir')) { %>
+                    <form action="/produtos/<%= produto._id %>" method="post" onsubmit="return confirm('Excluir este produto?');">
+                      <input type="hidden" name="_method" value="DELETE">
+                      <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                    </form>
+                  <% } %>
                 </div>
               </td>
             </tr>

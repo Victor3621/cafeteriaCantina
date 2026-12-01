@@ -3,14 +3,47 @@
 const express = require('express');
 const { getDb } = require('../db');
 const { requireAuth } = require('../middleware/auth');
+const { exigirPermissao } = require('../middleware/permissions');
 const { flash, parseInteger, parseNumber, toObjectId, escapeRegex } = require('../utils');
 
 const router = express.Router();
 
-router.use(requireAuth);
+router.use(requireAuth, exigirPermissao('produtos'));
 
 function limiteEstoqueBaixo() {
   return Number(process.env.ESTOQUE_BAIXO) || 5;
+}
+
+async function carregarCategorias(categoriaAtual) {
+  const categorias = await getDb()
+    .collection('categorias')
+    .find({})
+    .sort({ nome: 1 })
+    .toArray();
+
+  const nomes = categorias.map(function (categoria) {
+    return categoria.nome;
+  });
+
+  // Produtos antigos podem ter categorias criadas como texto livre.
+  if (categoriaAtual && !nomes.includes(categoriaAtual)) {
+    nomes.push(categoriaAtual);
+    nomes.sort(function (a, b) {
+      return a.localeCompare(b, 'pt-BR');
+    });
+  }
+
+  return nomes;
+}
+
+async function categoriaExiste(nome) {
+  if (!nome) return false;
+
+  const categoria = await getDb()
+    .collection('categorias')
+    .findOne({ nome: { $regex: `^${escapeRegex(nome)}$`, $options: 'i' } });
+
+  return Boolean(categoria);
 }
 
 function dadosDoFormulario(body) {
@@ -29,6 +62,7 @@ function validar(dados) {
   const erros = [];
 
   if (!dados.nome) erros.push('Informe o nome do produto.');
+  if (!dados.categoria) erros.push('Selecione uma categoria.');
   if (!Number.isFinite(dados.preco) || dados.preco < 0) {
     erros.push('Informe um preço válido (maior ou igual a zero).');
   }
@@ -74,24 +108,34 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-router.get('/novo', (req, res) => {
-  res.render('produtos/form', {
-    titulo: 'Novo produto',
-    produto: { preco: 0, quantidade: 0, ativo: false },
-    limiteEstoqueBaixo: limiteEstoqueBaixo(),
-    erros: [],
-  });
+router.get('/novo', exigirPermissao('produtos', 'criar'), async (req, res, next) => {
+  try {
+    res.render('produtos/form', {
+      titulo: 'Novo produto',
+      produto: { preco: 0, quantidade: 0, ativo: false },
+      categorias: await carregarCategorias(),
+      limiteEstoqueBaixo: limiteEstoqueBaixo(),
+      erros: [],
+    });
+  } catch (erro) {
+    next(erro);
+  }
 });
 
-router.post('/', async (req, res, next) => {
+router.post('/', exigirPermissao('produtos', 'criar'), async (req, res, next) => {
   try {
     const dados = dadosDoFormulario(req.body);
     const erros = validar(dados);
+
+    if (!erros.length && !(await categoriaExiste(dados.categoria))) {
+      erros.push('Selecione uma categoria válida.');
+    }
 
     if (erros.length) {
       return res.status(400).render('produtos/form', {
         titulo: 'Novo produto',
         produto: dados,
+        categorias: await carregarCategorias(dados.categoria),
         limiteEstoqueBaixo: limiteEstoqueBaixo(),
         erros,
       });
@@ -111,7 +155,7 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-router.get('/:id/editar', async (req, res, next) => {
+router.get('/:id/editar', exigirPermissao('produtos', 'editar'), async (req, res, next) => {
   try {
     const id = toObjectId(req.params.id);
     const produto = id && (await getDb().collection('produtos').findOne({ _id: id }));
@@ -124,6 +168,7 @@ router.get('/:id/editar', async (req, res, next) => {
     return res.render('produtos/form', {
       titulo: 'Editar produto',
       produto,
+      categorias: await carregarCategorias(produto.categoria),
       limiteEstoqueBaixo: limiteEstoqueBaixo(),
       erros: [],
     });
@@ -132,7 +177,7 @@ router.get('/:id/editar', async (req, res, next) => {
   }
 });
 
-router.put('/:id', async (req, res, next) => {
+router.put('/:id', exigirPermissao('produtos', 'editar'), async (req, res, next) => {
   try {
     const id = toObjectId(req.params.id);
     const dados = dadosDoFormulario(req.body);
@@ -143,10 +188,15 @@ router.put('/:id', async (req, res, next) => {
       return res.redirect('/produtos');
     }
 
+    if (!erros.length && !(await categoriaExiste(dados.categoria))) {
+      erros.push('Selecione uma categoria válida.');
+    }
+
     if (erros.length) {
       return res.status(400).render('produtos/form', {
         titulo: 'Editar produto',
         produto: { ...dados, _id: id },
+        categorias: await carregarCategorias(dados.categoria),
         limiteEstoqueBaixo: limiteEstoqueBaixo(),
         erros,
       });
@@ -169,7 +219,7 @@ router.put('/:id', async (req, res, next) => {
   }
 });
 
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', exigirPermissao('produtos', 'excluir'), async (req, res, next) => {
   try {
     const id = toObjectId(req.params.id);
 

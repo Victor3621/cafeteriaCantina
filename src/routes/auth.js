@@ -4,6 +4,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { getDb } = require('../db');
 const { adminAtivo, liberarAdmin, registrarAdmin } = require('../middleware/adminSession');
+const { normalizarPerfil } = require('../middleware/permissions');
 const { flash, normalizeEmail } = require('../utils');
 
 const router = express.Router();
@@ -55,7 +56,7 @@ router.post('/login', async (req, res, next) => {
       id: String(usuario._id),
       nome: usuario.nome,
       email: usuario.email,
-      perfil: usuario.perfil,
+      perfil: normalizarPerfil(usuario.perfil),
     };
 
     req.session.save((erro) => {

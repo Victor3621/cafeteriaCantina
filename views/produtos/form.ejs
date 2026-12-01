@@ -34,8 +34,20 @@
       </div>
 
       <div class="field">
-        <label for="categoria">Categoria</label>
-        <input id="categoria" name="categoria" value="<%= produto.categoria || '' %>" placeholder="Ex.: Bebidas, Salgados">
+        <label for="categoria">Categoria *</label>
+        <select id="categoria" name="categoria" required>
+          <option value="">Selecione uma categoria</option>
+          <% categorias.forEach(function(nomeCategoria) { %>
+            <option value="<%= nomeCategoria %>" <%= produto.categoria === nomeCategoria ? 'selected' : '' %>><%= nomeCategoria %></option>
+          <% }); %>
+        </select>
+        <% if (!categorias.length) { %>
+          <small class="muted">
+            Nenhuma categoria cadastrada. <a class="link" href="/categorias">Criar categoria</a>.
+          </small>
+        <% } else if (pode('categorias', 'criar')) { %>
+          <small class="muted"><a class="link" href="/categorias">Gerenciar categorias</a></small>
+        <% } %>
       </div>
 
       <div class="field">

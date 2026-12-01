@@ -5,7 +5,9 @@
     <h1>Vendas</h1>
     <p>Registro financeiro das vendas da cantina.</p>
   </div>
-  <a href="/vendas/novo" class="btn btn-primary">Nova venda</a>
+  <% if (pode('vendas', 'criar')) { %>
+    <a href="/vendas/novo" class="btn btn-primary">Nova venda</a>
+  <% } %>
 </div>
 
 <section class="card">
@@ -85,11 +87,15 @@
               <td class="text-right">
                 <div class="row-actions">
                   <a href="/vendas/<%= venda._id %>" class="btn btn-sm btn-secondary">Ver</a>
-                  <a href="/vendas/<%= venda._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
-                  <form action="/vendas/<%= venda._id %>" method="post" onsubmit="return confirm('Excluir esta venda e estornar os itens ao estoque?');">
-                    <input type="hidden" name="_method" value="DELETE">
-                    <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
-                  </form>
+                  <% if (pode('vendas', 'editar')) { %>
+                    <a href="/vendas/<%= venda._id %>/editar" class="btn btn-sm btn-secondary">Editar</a>
+                  <% } %>
+                  <% if (pode('vendas', 'excluir')) { %>
+                    <form action="/vendas/<%= venda._id %>" method="post" onsubmit="return confirm('Excluir esta venda e estornar os itens ao estoque?');">
+                      <input type="hidden" name="_method" value="DELETE">
+                      <button type="submit" class="btn btn-sm btn-danger">Excluir</button>
+                    </form>
+                  <% } %>
                 </div>
               </td>
             </tr>

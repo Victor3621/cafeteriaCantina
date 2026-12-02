@@ -1,0 +1,17 @@
+MONGODB_URI="mongodb+srv://suportevirtualprogram_db_user:UVzh4MIBaLjzcadq@cluster0.twnks9c.mongodb.net"
+MONGODB_DB="cantina"
+SESSION_SECRET="cafeteria-cantina-segredo-local-2026"
+PORT=3000
+
+# Usuário amostra que será criado no banco (senha é armazenada com hash)
+ADMIN_NOME="Administrador"
+ADMIN_EMAIL="admin@cafeteria.com"
+ADMIN_SENHA="admin123"
+
+# Cliente de demonstração (coleção clientes)
+CLIENTE_NOME="Cliente Demonstração"
+CLIENTE_EMAIL="cliente@cantina.com"
+CLIENTE_SENHA="cliente123"
+
+# Produtos com quantidade igual ou menor a este valor aparecem como "estoque baixo"
+ESTOQUE_BAIXO=5
